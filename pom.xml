@@ -15,6 +15,16 @@
   <name>AegisPay Service :: Risk Scoring (SOA)</name>
   <description>Pure synchronous SOA fraud-scoring microservice (gRPC + REST admin + YAML Rule AST + L1/L2 cache + Redis Pub/Sub). ZERO Kafka dependency.</description>
 
+  <repositories>
+    <repository>
+      <id>github</id>
+      <name>GitHub Packages (AegisPay Platform SDK)</name>
+      <url>https://maven.pkg.github.com/rakshi-72/aegispay-platform-sdk</url>
+      <releases><enabled>true</enabled></releases>
+      <snapshots><enabled>true</enabled></snapshots>
+    </repository>
+  </repositories>
+
   <dependencies>
     <dependency>
       <groupId>com.aegispay</groupId>
