@@ -28,6 +28,7 @@ quarkus:
     database: risk_db
   redis:
     hosts: redis://localhost:6379
+    preferred-protocol-version: RESP2
   virtual-threads:
     enabled: true
 
@@ -74,6 +75,8 @@ aegis:
         ssl:
           certificate: "${AEGIS_PKI_DIR:../aegispay-platform-sdk/infra/pki/generated}/risk-soa-svc.pem"
           key: "${AEGIS_PKI_DIR:../aegispay-platform-sdk/infra/pki/generated}/risk-soa-svc.key"
-          trust-store: "${AEGIS_PKI_DIR:../aegispay-platform-sdk/infra/pki/generated}/ca-bundle.pem"
+          trust-store: "${AEGIS_PKI_DIR:../aegispay-platform-sdk/infra/pki/generated}/ca-bundle.p12"
+          trust-store-type: pkcs12
+          trust-store-password: "${AEGIS_GRPC_TRUSTSTORE_PASSWORD:changeit}"
           protocols: TLSv1.3
           client-auth: required
