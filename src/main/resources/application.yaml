@@ -1,0 +1,79 @@
+quarkus:
+  application:
+    name: aegispay-risk-soa-svc
+  http:
+    port: 8083
+    auth:
+      permission:
+        health:
+          paths: /q/health/*
+          policy: permit
+        api:
+          paths: /v1/*
+          policy: authenticated
+  oidc:
+    auth-server-url: "${AEGIS_OIDC_AUTH_SERVER_URL:http://localhost:8180/realms/aegispay}"
+    application-type: service
+    roles:
+      role-claim-path: realm_access/roles
+    token:
+      issuer: "${AEGIS_OIDC_ISSUER:http://localhost:8180/realms/aegispay}"
+      audience: "${AEGIS_OIDC_AUDIENCE:aegispay-api}"
+  grpc:
+    server:
+      port: 9001
+      use-separate-server: true
+  mongodb:
+    connection-string: mongodb://localhost:27017/?replicaSet=rs0
+    database: risk_db
+  redis:
+    hosts: redis://localhost:6379
+  virtual-threads:
+    enabled: true
+
+aegis:
+  sdk:
+    arch: SOA
+  mongodb:
+    auto-migrate: true
+
+"%mtls":
+  quarkus:
+    tls:
+      internal-mtls:
+        reload-period: 30s
+        protocols: TLSv1.3
+        key-store:
+          pem:
+            "0":
+              cert: "${AEGIS_PKI_DIR:../aegispay-platform-sdk/infra/pki/generated}/risk-soa-svc.pem"
+              key: "${AEGIS_PKI_DIR:../aegispay-platform-sdk/infra/pki/generated}/risk-soa-svc.key"
+        trust-store:
+          pem:
+            certs: "${AEGIS_PKI_DIR:../aegispay-platform-sdk/infra/pki/generated}/ca-bundle.pem"
+      grpc-internal:
+        reload-period: 30s
+        protocols: TLSv1.3
+        key-store:
+          pem:
+            "0":
+              cert: "${AEGIS_PKI_DIR:../aegispay-platform-sdk/infra/pki/generated}/risk-soa-svc.pem"
+              key: "${AEGIS_PKI_DIR:../aegispay-platform-sdk/infra/pki/generated}/risk-soa-svc.key"
+        trust-store:
+          pem:
+            certs: "${AEGIS_PKI_DIR:../aegispay-platform-sdk/infra/pki/generated}/ca-bundle.pem"
+    http:
+      ssl-port: 8083
+      tls-configuration-name: internal-mtls
+      insecure-requests: disabled
+      ssl:
+        client-auth: required
+    grpc:
+      server:
+        plain-text: false
+        ssl:
+          certificate: "${AEGIS_PKI_DIR:../aegispay-platform-sdk/infra/pki/generated}/risk-soa-svc.pem"
+          key: "${AEGIS_PKI_DIR:../aegispay-platform-sdk/infra/pki/generated}/risk-soa-svc.key"
+          trust-store: "${AEGIS_PKI_DIR:../aegispay-platform-sdk/infra/pki/generated}/ca-bundle.pem"
+          protocols: TLSv1.3
+          client-auth: required

@@ -1,0 +1,37 @@
+"%test":
+  quarkus:
+    http:
+      test-port: 0
+    oidc:
+      discovery-enabled: false
+      token:
+        issuer: "http://localhost:8180/realms/aegispay"
+        audience: "aegispay-api"
+    devservices:
+      enabled: false
+    mongodb:
+      devservices:
+        enabled: false
+      health:
+        enabled: false
+    redis:
+      devservices:
+        enabled: false
+      health:
+        enabled: false
+    grpc:
+      server:
+        port: 19001
+        test-port: 19001
+        use-separate-server: true
+      clients:
+        risk-scoring:
+          host: localhost
+          port: 19001
+          test-port: 19001
+          plain-text: true
+  aegis:
+    sdk:
+      allow-internal-tenant-header: false
+    mongodb:
+      auto-migrate: false

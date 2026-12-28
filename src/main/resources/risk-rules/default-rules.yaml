@@ -1,0 +1,30 @@
+version: 1
+rules:
+  - ruleId: max-amount-review
+    description: Flag payments above 2000.00 for manual review
+    expressionType: MAX_AMOUNT
+    threshold: "2000.00"
+    scoreDelta: 45
+    action: REVIEW
+    enabled: true
+  - ruleId: max-amount-block
+    description: Block payments above 10000.00 automatically
+    expressionType: MAX_AMOUNT
+    threshold: "10000.00"
+    scoreDelta: 90
+    action: BLOCK
+    enabled: true
+  - ruleId: velocity-per-minute
+    description: Block when more than 5 payment attempts occur per minute
+    expressionType: VELOCITY_PER_MINUTE
+    threshold: "5"
+    scoreDelta: 85
+    action: BLOCK
+    enabled: true
+  - ruleId: blocked-high-risk-country
+    description: Block sanctioned country codes
+    expressionType: BLOCKED_COUNTRY
+    threshold: "KP,IR,SY"
+    scoreDelta: 100
+    action: BLOCK
+    enabled: true

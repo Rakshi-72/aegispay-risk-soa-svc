@@ -1,0 +1,25 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":dependencyDashboard",
+    ":semanticCommits"
+  ],
+  "schedule": ["before 9am on monday"],
+  "prConcurrentLimit": 5,
+  "labels": ["dependencies"],
+  "packageRules": [
+    {
+      "description": "Group all internal AegisPay BOM, SDK, and contract updates into one PR",
+      "matchPackageNames": ["com.aegispay:*"],
+      "groupName": "aegispay-internal-sdk",
+      "schedule": ["at any time"],
+      "automerge": false
+    },
+    {
+      "description": "Keep Quarkus version governed via aegispay-bom instead of direct bumps",
+      "matchPackageNames": ["io.quarkus.platform:*", "io.quarkus:*"],
+      "enabled": false
+    }
+  ]
+}
