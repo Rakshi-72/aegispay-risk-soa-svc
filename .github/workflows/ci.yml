@@ -8,6 +8,8 @@ on:
 jobs:
   security-scan:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -24,9 +26,24 @@ jobs:
 
   verify:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: Checkout aegispay-platform-sdk (public) for parent POM, BOM, contracts, and SDK jars
+      - name: Detect pinned SDK version
+        id: sdk
+        run: |
+          SDK_VER="$(python3 -c 'import xml.etree.ElementTree as ET; r=ET.parse("pom.xml").getroot(); ns={"m":"http://maven.apache.org/POM/4.0.0"}; print(r.find("m:parent/m:version",ns).text.strip())')"
+          echo "version=$SDK_VER" >> "$GITHUB_OUTPUT"
+          if [[ "$SDK_VER" == *-SNAPSHOT ]]; then
+            echo "is_snapshot=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "is_snapshot=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "Using aegispay-parent version: $SDK_VER"
+      - name: Checkout aegispay-platform-sdk (SNAPSHOT fallback)
+        if: steps.sdk.outputs.is_snapshot == 'true'
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: Rakshi-72/aegispay-platform-sdk
@@ -37,7 +54,14 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
-      - name: Install platform-sdk into runner local Maven repository
+          server-id: github
+          server-username: GITHUB_ACTOR
+          server-password: GITHUB_TOKEN
+      - name: Install platform-sdk into runner local Maven repository (SNAPSHOT fallback)
+        if: steps.sdk.outputs.is_snapshot == 'true'
         run: mvn -B -ntp -f _sdk/pom.xml -DskipTests clean install
       - name: Run Maven verify (unit + ArchUnit + OIDC + gRPC)
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: mvn -B -ntp clean verify
