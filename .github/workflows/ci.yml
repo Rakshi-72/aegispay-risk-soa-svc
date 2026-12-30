@@ -32,6 +32,8 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
       - name: Detect pinned SDK version
         id: sdk
         run: |
@@ -57,7 +59,7 @@ jobs:
           cache: maven
           server-id: github
           server-username: GITHUB_ACTOR
-          server-password: GITHUB_TOKEN
+          server-password: GITHUB_TOKEN  # NOSONAR: env var name consumed by actions/setup-java, not a credential
       - name: Install platform-sdk into runner local Maven repository (SNAPSHOT fallback)
         if: steps.sdk.outputs.is_snapshot == 'true'
         run: mvn -B -ntp -f _sdk/pom.xml -DskipTests clean install
@@ -66,6 +68,19 @@ jobs:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: mvn -B -ntp clean verify
+      - name: Run SonarCloud analysis (with JaCoCo coverage)
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_PROJECT: Rakshi-72_aegispay-risk-soa-svc
+        run: |
+          mvn -B -ntp org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar \
+            -Dsonar.host.url=https://sonarcloud.io \
+            -Dsonar.organization=rakshi-72 \
+            -Dsonar.projectKey="$SONAR_PROJECT" \
+            -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
       - name: Publish JaCoCo coverage report (summary + sticky PR comment)
         if: always()
         env:
