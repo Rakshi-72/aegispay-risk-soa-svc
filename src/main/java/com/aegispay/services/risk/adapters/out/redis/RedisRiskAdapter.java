@@ -55,8 +55,8 @@ public class RedisRiskAdapter implements RuleSetCachePort, VelocityCounterPort, 
             ObjectMapper objectMapper,
             @ConfigProperty(name = "aegis.risk.redis.enabled", defaultValue = "true") boolean redisEnabled) {
         this.redisDataSource = redisDataSource;
-        this.valueCommands = redisDataSource.value(String.class);
-        this.pubSubCommands = redisDataSource.pubsub(String.class);
+        this.valueCommands = redisEnabled ? redisDataSource.value(String.class) : null;
+        this.pubSubCommands = redisEnabled ? redisDataSource.pubsub(String.class) : null;
         this.objectMapper = objectMapper;
         this.redisEnabled = redisEnabled;
     }
@@ -106,7 +106,8 @@ public class RedisRiskAdapter implements RuleSetCachePort, VelocityCounterPort, 
     @Override
     public long recordAttempt(TenantId tenantId, String velocityKey, Duration window, int maxAllowed) {
         if (!redisEnabled) {
-            return 1L;
+            throw new IllegalStateException(
+                    "Risk velocity limiter is disabled; delegate to the configured payment risk failure policy");
         }
         String key = "t:" + tenantId.value() + ":risk-velocity:v1:" + velocityKey;
         String nowEpochMillis = Long.toString(Instant.now().toEpochMilli());
