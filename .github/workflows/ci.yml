@@ -15,7 +15,7 @@ jobs:
       contents: read
       packages: write
       pull-requests: write
-    uses: Rakshi-72/aegispay-ci/.github/workflows/service.yml@aa6ceff70716d11f0557c77a2628fef32242b481
+    uses: Rakshi-72/aegispay-ci/.github/workflows/service.yml@ebb36d9f0e533d44c44408c3e0580ff58850fbc7
     secrets:
       deploy_token: ${{ secrets.DEPLOY_TOKEN }}
       sonar_token: ${{ secrets.SONAR_TOKEN }}
